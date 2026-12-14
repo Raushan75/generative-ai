@@ -17,18 +17,25 @@ const model = new ChatGroq({
   model: "openai/gpt-oss-120b",
   apiKey: process.env.GROQ_API_KEY,
 });
+const messages = [];
 while (true) {
   const userInput = await readline.question("Enter the input:");
   //   const res = await model.invoke(userInput);
-  const stream = await model.stream([
-    {
-      role: "user",
-      content: userInput,
-    },
-  ]);
+  messages.push({
+    role: "user",
+    content: userInput,
+  });
+  const stream = await model.stream(messages);
+
+  let aiMessage = "";
   for await (const chunk of stream) {
     // console.log(chunk.content);
+    aiMessage += chunk.content;
     process.stdout.write(chunk.content);
   }
+  messages.push({
+    role: "assistant",
+    content: aiMessage,
+  });
   process.stdout.write("\n");
 }
