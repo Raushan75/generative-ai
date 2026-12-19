@@ -1,13 +1,18 @@
 import {ChatGroq} from "@langchain/groq"
 import { getSettingsFile } from "../utils/file.utils.js"
 import {AIMessage} from "langchain"
-export async function LLMNode(state){
+import { upsertTools } from "../ai/tools/file.tools.js"; 
+export async function LLMNode(state,config){
+    
+
 
     const model = new ChatGroq({
       model: "openai/gpt-oss-120b",
       apiKey: (await getSettingsFile()).apiKey,
     });
-    const stream = await model.stream(state.messages)
+
+    const modelWithTool = model.bindTools([upsertTools])
+    const stream = await modelWithTool.stream(state.messages)
     process.stdout.write("[AI]:")
 
     let aiMessage =""
